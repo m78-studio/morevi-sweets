@@ -1,6 +1,7 @@
 import { canPlay, recordPlay } from './hero-frequency.mjs';
 
 (() => {
+  const root = document.documentElement;
   const scene = document.getElementById('heroScene');
   const video = document.getElementById('heroVideo');
   if (!scene || !video) return;
@@ -23,11 +24,12 @@ import { canPlay, recordPlay } from './hero-frequency.mjs';
     animations.forEach(animation => animation.cancel());
     animations = [];
     scene.classList.remove('is-playing');
+    root.dataset.heroIntro = 'static';
     scene.dataset.intro = reason;
     controls.hidden = true;
   };
   const start = async () => {
-    if (attempted || reduced.matches || document.hidden) return;
+    if (attempted || reduced.matches || document.hidden || root.dataset.heroIntro === 'static') return;
     attempted = true;
     const current = ++generation;
     const play = async () => {
@@ -40,6 +42,7 @@ import { canPlay, recordPlay } from './hero-frequency.mjs';
         if (current !== generation) { video.pause(); return; }
         if (!recordPlay(storage)) { fallback('limited'); return; }
         scene.classList.add('is-playing');
+        root.dataset.heroIntro = 'playing';
         scene.dataset.intro = 'playing';
         animations = scene.getAnimations({subtree:true});
         animations.forEach(animation => { animation.onfinish = sync; });
@@ -54,6 +57,7 @@ import { canPlay, recordPlay } from './hero-frequency.mjs';
   };
   const prepare = () => {
     if (reduced.matches) { fallback('reduced'); return; }
+    if (root.dataset.heroIntro === 'static') { fallback('static'); return; }
     if (started || attempted || document.hidden) return;
     if (!canPlay(storage)) { fallback('limited'); return; }
     if (!preparing) {
@@ -77,6 +81,7 @@ import { canPlay, recordPlay } from './hero-frequency.mjs';
     }
     sync();
   });
+  document.addEventListener('hero-intro-timeout', () => fallback('timeout'));
   video.addEventListener('error', () => fallback('unavailable'));
   video.addEventListener('canplay', start);
   document.addEventListener('visibilitychange', () => {
