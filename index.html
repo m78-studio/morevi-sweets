@@ -1,6 +1,6 @@
 <!doctype html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Morevi Sweets — ягоды, орехи и финики в шоколаде в Грозном. Выберите сладости и согласуйте заказ в WhatsApp."><title>MOREVI SWEETS · Сладкие моменты в шоколаде</title><script>
 // Decide the initial frame before styles and product photographs can paint.
-(()=>{const root=document.documentElement;let animate=false;try{const now=Date.now(),saved=JSON.parse(localStorage.getItem('morevi-hero-plays-v1')||'[]');const recent=Array.isArray(saved)?saved.filter(t=>Number.isFinite(t)&&t<=now&&t>now-604800000):[];animate=!matchMedia('(prefers-reduced-motion: reduce)').matches&&recent.length<4}catch{}root.dataset.heroIntro=animate?'pending':'static';if(animate)setTimeout(()=>{if(root.dataset.heroIntro==='pending'){root.dataset.heroIntro='static';document.dispatchEvent(new Event('hero-intro-timeout'))}},8000)})();
+(()=>{const root=document.documentElement;const animate=!matchMedia('(prefers-reduced-motion: reduce)').matches;root.dataset.heroIntro=animate?'pending':'static';if(animate)setTimeout(()=>{if(root.dataset.heroIntro==='pending'){root.dataset.heroIntro='static';document.dispatchEvent(new Event('hero-intro-timeout'))}},8000)})();
 </script><style>
 html[data-hero-intro="pending"] .hero-gift{opacity:0!important}
 html[data-hero-intro="pending"] .hero-video-pane{opacity:1}
