@@ -1,5 +1,3 @@
-import { canPlay, recordPlay } from './hero-frequency.mjs';
-
 (() => {
   const root = document.documentElement;
   const scene = document.getElementById('heroScene');
@@ -8,8 +6,6 @@ import { canPlay, recordPlay } from './hero-frequency.mjs';
   const pause = document.getElementById('heroPause');
   const controls = scene.querySelector('.hero-controls');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let storage = null;
-  try { storage = window.localStorage; } catch {}
   let animations = [], started = false, preparing = false, attempted = false, manualPause = false, generation = 0;
   const running = () => animations.some(animation => animation.playState === 'running');
   const sync = () => {
@@ -34,13 +30,11 @@ import { canPlay, recordPlay } from './hero-frequency.mjs';
     const current = ++generation;
     const play = async () => {
       if (current !== generation || reduced.matches) return;
-      if (!canPlay(storage)) { fallback('limited'); return; }
       video.currentTime = 0;
       video.muted = true;
       try {
         await video.play();
         if (current !== generation) { video.pause(); return; }
-        if (!recordPlay(storage)) { fallback('limited'); return; }
         scene.classList.add('is-playing');
         root.dataset.heroIntro = 'playing';
         scene.dataset.intro = 'playing';
@@ -51,15 +45,12 @@ import { canPlay, recordPlay } from './hero-frequency.mjs';
         sync();
       } catch { if (current === generation) fallback('unavailable'); }
     };
-    // Serialize the budget check and playback claim across tabs in this browser.
-    if (navigator.locks) await navigator.locks.request('morevi-hero-play', play);
-    else await play();
+    await play();
   };
   const prepare = () => {
     if (reduced.matches) { fallback('reduced'); return; }
     if (root.dataset.heroIntro === 'static') { fallback('static'); return; }
     if (started || attempted || document.hidden) return;
-    if (!canPlay(storage)) { fallback('limited'); return; }
     if (!preparing) {
       preparing = true;
       scene.dataset.intro = 'loading';
